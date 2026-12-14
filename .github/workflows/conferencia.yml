@@ -1,0 +1,32 @@
+# Conferência automática: a cada envio e a cada pedido de mudança (PR), o GitHub
+# abre todos os arquivos Python e roda os testes da pasta testes/ no Windows.
+# Não mexe no programa nem publica nada: só marca se passou ou não.
+name: Conferência
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependências
+        run: python -m pip install -r requirements.txt
+
+      - name: Todos os arquivos Python abrem sem erro
+        run: python -m compileall -q .
+
+      - name: Testes
+        run: python -m unittest discover -s testes -t . -v
